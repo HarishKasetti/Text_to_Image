@@ -34,7 +34,7 @@ const Result = () => {
     setError('');
 
     try {
-      const baseUrl = (backendUrl || '').replace(/\\/$/, '');
+      const baseUrl = (backendUrl || '').replace(/\/$/, '');
       const response = await axios.post(
         `${baseUrl}/api/image/generate-image`,
         { prompt },
