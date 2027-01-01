@@ -85,10 +85,12 @@ const generateImage = async (req, res) => {
     // Refund only if this request still owns the reservation. The reconciliation
     // worker uses the same status transition, making refunds idempotent.
     const refundSession = await mongoose.startSession();
+    let keepUploadedImage = false;
     try {
       await refundSession.withTransaction(async () => {
         const existingImage = await Image.findOne({ generation: generation._id }).session(refundSession);
         if (existingImage) {
+          keepUploadedImage = true;
           await Generation.updateOne(
             { _id: generation._id, status: 'reserved' },
             { $set: { status: 'completed', image: existingImage._id } },
@@ -108,10 +110,12 @@ const generateImage = async (req, res) => {
     } finally {
       await refundSession.endSession();
     }
-    try {
-      await s3.send(new DeleteObjectCommand({ Bucket: bucketName, Key: key }));
-    } catch (cleanupError) {
-      console.error('S3 cleanup failed:', cleanupError.message);
+    if (!keepUploadedImage) {
+      try {
+        await s3.send(new DeleteObjectCommand({ Bucket: bucketName, Key: key }));
+      } catch (cleanupError) {
+        console.error('S3 cleanup failed:', cleanupError.message);
+      }
     }
     console.error('Image generation failed:', error.message);
     return res.status(error.code === 'ECONNABORTED' ? 504 : 502).json({
