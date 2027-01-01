@@ -1,7 +1,8 @@
 import axios from 'axios';
 import crypto from 'crypto';
 import mongoose from 'mongoose';
-import { PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
+import { PutObjectCommand, DeleteObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import userModel from '../models/userModel.js';
 import Image from '../models/imageModel.js';
 import Generation from '../models/generationModel.js';
@@ -67,13 +68,13 @@ const generateImage = async (req, res) => {
 
     const imageUrl = process.env.S3_PUBLIC_BASE_URL
       ? `${process.env.S3_PUBLIC_BASE_URL.replace(/\/$/, '')}/${key}`
-      : `https://${bucketName}.s3.${process.env.AWS_REGION}.amazonaws.com/${key}`;
+      : await getSignedUrl(s3, new GetObjectCommand({ Bucket: bucketName, Key: key }), { expiresIn: 3600 });
 
     const image = await Image.create({
       user: userId,
       prompt: validation.prompt,
       s3Key: key,
-      imageUrl,
+      imageUrl: process.env.S3_PUBLIC_BASE_URL ? imageUrl : '',
       generation: generation._id
     });
     await Generation.updateOne(
@@ -118,7 +119,13 @@ const getImageHistory = async (req, res) => {
     Image.find({ user: req.user._id }).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
     Image.countDocuments({ user: req.user._id })
   ]);
-  return res.json({ success: true, images, page, limit, total, pages: Math.ceil(total / limit) });
+  const withUrls = await Promise.all(images.map(async image => ({
+    ...image,
+    imageUrl: process.env.S3_PUBLIC_BASE_URL
+      ? `${process.env.S3_PUBLIC_BASE_URL.replace(/\/$/, '')}/${image.s3Key}`
+      : await getSignedUrl(s3, new GetObjectCommand({ Bucket: bucketName, Key: image.s3Key }), { expiresIn: 3600 })
+  })));
+  return res.json({ success: true, images: withUrls, page, limit, total, pages: Math.ceil(total / limit) });
 };
 
 export { generateImage, getImageHistory };
