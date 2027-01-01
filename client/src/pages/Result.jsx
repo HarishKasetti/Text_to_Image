@@ -8,7 +8,7 @@ const Result = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [generatedImage, setGeneratedImage] = useState('');
-  const { token, credits, setCredits } = useContext(AppContext);
+  const { token, credits, setCredits, backendUrl } = useContext(AppContext);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -19,7 +19,7 @@ const Result = () => {
 
   const handleGenerateImage = async (e) => {
     e.preventDefault();
-    
+
     if (!prompt.trim()) {
       setError('Please enter a prompt');
       return;
@@ -34,8 +34,9 @@ const Result = () => {
     setError('');
 
     try {
+      const baseUrl = (backendUrl || '').replace(/\\/$/, '');
       const response = await axios.post(
-        '/api/image/generate-image',
+        `${baseUrl}/api/image/generate-image`,
         { prompt },
         {
           headers: {
@@ -48,10 +49,16 @@ const Result = () => {
       if (response.data.resultImage) {
         setGeneratedImage(response.data.resultImage);
         setCredits(response.data.creditsRemaining);
+      } else {
+        setError(response.data?.message || 'The image service returned no image. Please try again.');
       }
     } catch (error) {
       console.error('Error generating image:', error);
-      setError(error.response?.data?.error || 'Failed to generate image. Please try again.');
+      setError(
+        error.response?.data?.error ||
+        error.response?.data?.message ||
+        'Failed to generate image. Please try again.'
+      );
     } finally {
       setLoading(false);
     }
@@ -61,7 +68,7 @@ const Result = () => {
     <div className="min-h-[80vh] py-8 px-4">
       <div className="max-w-4xl mx-auto">
         <h1 className="text-3xl font-bold text-gray-800 mb-8">Generate AI Image</h1>
-        
+
         <div className="bg-white rounded-lg shadow-md p-6 mb-8">
           <form onSubmit={handleGenerateImage} className="space-y-4">
             <div>
@@ -78,11 +85,11 @@ const Result = () => {
                 disabled={loading}
               />
             </div>
-            
+
             {error && (
-              <div className="text-red-500 text-sm">{error}</div>
+              <div role="alert" className="text-red-500 text-sm">{error}</div>
             )}
-            
+
             <div className="flex items-center justify-between">
               <div className="text-sm text-gray-600">
                 Credits remaining: <span className="font-semibold">{credits}</span>
