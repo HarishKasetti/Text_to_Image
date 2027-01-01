@@ -1,5 +1,4 @@
 import axios from 'axios';
-import crypto from 'crypto';
 import mongoose from 'mongoose';
 import { PutObjectCommand, DeleteObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
@@ -88,6 +87,15 @@ const generateImage = async (req, res) => {
     const refundSession = await mongoose.startSession();
     try {
       await refundSession.withTransaction(async () => {
+        const existingImage = await Image.findOne({ generation: generation._id }).session(refundSession);
+        if (existingImage) {
+          await Generation.updateOne(
+            { _id: generation._id, status: 'reserved' },
+            { $set: { status: 'completed', image: existingImage._id } },
+            { session: refundSession }
+          );
+          return;
+        }
         const refunded = await Generation.findOneAndUpdate(
           { _id: generation._id, status: 'reserved' },
           { $set: { status: 'refunded', failureReason: String(error.message).slice(0, 300) } },
