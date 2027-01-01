@@ -41,6 +41,7 @@ const paymentSchema = new mongoose.Schema({
         default: 'created',
         required: true
     },
+    webhookEventId: { type: String, index: true },
     verifiedAt: Date
 }, { timestamps: true });
 
