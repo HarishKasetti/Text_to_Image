@@ -10,9 +10,9 @@ import { startGenerationReconciliation } from './services/generationReconciliati
 const PORT=process.env.PORT||4000,app=express();
 const allowed=(process.env.CLIENT_URL||'').split(',').map(x=>x.trim()).filter(Boolean);
 app.use(cors({origin(origin,cb){const local=process.env.NODE_ENV!=='production'&&/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin||'');cb(null,!origin||allowed.includes(origin)||local);}}));
-// Webhook route must receive the untouched raw body for HMAC verification.
+// Parse JSON for API routes while preserving the exact webhook bytes for HMAC verification.
+app.use(express.json({limit:'1mb',verify(req,res,buf){if(req.originalUrl==='/api/payment/webhook')req.rawBody=Buffer.from(buf);}}));
 app.use('/api/payment',paymentRoutes);
-app.use(express.json({limit:'1mb'}));
 app.get('/',(req,res)=>res.json({success:true,message:'Picturize API is running'}));
 app.use('/api/user',userRoutes);
 app.use('/api/image',imageRoutes);
