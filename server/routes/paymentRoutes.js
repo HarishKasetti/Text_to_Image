@@ -3,7 +3,7 @@ import {createOrder,verifyPayment,handleRazorpayWebhook} from '../controllers/pa
 import {authMiddleware} from '../middleware/auth.js';
 import {paymentRateLimiter} from '../middleware/rateLimiter.js';
 const router=express.Router();
-router.post('/webhook',express.raw({type:'application/json',limit:'256kb'}),handleRazorpayWebhook);
+router.post('/webhook',handleRazorpayWebhook);
 router.use(authMiddleware,paymentRateLimiter);
 router.post('/create-order',createOrder);
 router.post('/verify-payment',verifyPayment);
