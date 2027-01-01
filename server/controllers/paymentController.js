@@ -39,10 +39,10 @@ const verifyPayment=async(req,res)=>{
 };
 const handleRazorpayWebhook=async(req,res)=>{
  const secret=process.env.RAZORPAY_WEBHOOK_SECRET,signature=req.get('x-razorpay-signature'),eventId=req.get('x-razorpay-event-id');
- if(!secret||!signature||!Buffer.isBuffer(req.body))return res.status(400).json({success:false,message:'Invalid webhook configuration or request'});
- const expected=crypto.createHmac('sha256',secret).update(req.body).digest('hex'),a=Buffer.from(expected,'hex'),b=/^[a-f0-9]{64}$/i.test(signature)?Buffer.from(signature,'hex'):Buffer.alloc(0);
+ if(!secret||!signature||!Buffer.isBuffer(req.rawBody))return res.status(400).json({success:false,message:'Invalid webhook configuration or request'});
+ const expected=crypto.createHmac('sha256',secret).update(req.rawBody).digest('hex'),a=Buffer.from(expected,'hex'),b=/^[a-f0-9]{64}$/i.test(signature)?Buffer.from(signature,'hex'):Buffer.alloc(0);
  if(a.length!==b.length||!crypto.timingSafeEqual(a,b))return res.status(400).json({success:false,message:'Invalid webhook signature'});
- try{const event=JSON.parse(req.body.toString('utf8'));
+ try{const event=JSON.parse(req.rawBody.toString('utf8'));
   if(event.event==='payment.captured'){
    const p=event.payload?.payment?.entity;
    if(!p?.order_id||!p?.id||p.status!=='captured')return res.status(400).json({success:false,message:'Invalid captured payment payload'});
