@@ -18,7 +18,7 @@ Authenticated clients call `GET /api/image/history?page=1&limit=20`. The endpoin
 
 ## Distributed rate limiting
 
-Set `REDIS_URL` to a shared Redis/Valkey endpoint. Image generation is limited to 8 requests per user/IP per 60-second window; payment endpoints are limited to 10 per window. The Redis store shares counters across backend instances. Production startup/configuration must provide Redis; local development can use the in-memory fallback. Protect Redis with TLS, authentication, and network restrictions.
+Set `REDIS_URL` to a shared Redis/Valkey endpoint. Image generation is limited to 8 requests per authenticated user per 60-second window; payment endpoints are limited to 10 per authenticated user per window. The Redis store shares counters across backend instances. Production startup/configuration must provide Redis; local development can use the in-memory fallback. Protect Redis with TLS, authentication, and network restrictions.
 
 ## Razorpay webhook
 
