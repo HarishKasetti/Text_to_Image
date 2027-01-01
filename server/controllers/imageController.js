@@ -1,11 +1,11 @@
 import axios from 'axios';
 import userModel from '../models/userModel.js';
+import { validatePrompt } from '../utils/validatePrompt.js';
 
-const MAX_PROMPT_LENGTH = 1000;
 const CLIPDROP_TIMEOUT_MS = 60_000;
 
 const generateImage = async (req, res) => {
-    const prompt = typeof req.body?.prompt === 'string' ? req.body.prompt.trim() : '';
+    const validation = validatePrompt(req.body?.prompt);
     const userId = req.user?._id;
 
     if (!userId) {
@@ -15,17 +15,10 @@ const generateImage = async (req, res) => {
         });
     }
 
-    if (!prompt) {
+    if (!validation.valid) {
         return res.status(400).json({
-            message: 'Prompt is required',
-            error: 'Please provide a prompt for image generation'
-        });
-    }
-
-    if (prompt.length > MAX_PROMPT_LENGTH) {
-        return res.status(400).json({
-            message: 'Prompt is too long',
-            error: `Prompt must not exceed ${MAX_PROMPT_LENGTH} characters`
+            message: 'Invalid prompt',
+            error: validation.error
         });
     }
 
@@ -55,7 +48,7 @@ const generateImage = async (req, res) => {
     try {
         const response = await axios.post(
             'https://clipdrop-api.co/text-to-image/v1',
-            { prompt },
+            { prompt: validation.prompt },
             {
                 headers: {
                     'x-api-key': clipdropApiKey,
