@@ -1,27 +1,5 @@
 {
-  "name": "server",
-  "version": "1.0.0",
-  "main": "server.js",
-  "type": "module",
-  "scripts": {
-    "start": "node server.js",
-    "server": "nodemon server.js",
-    "test": "node --test"
-  },
-  "author": "",
-  "license": "ISC",
-  "dependencies": {
-    "axios": "^1.9.0",
-    "bcrypt": "^6.0.0",
-    "cors": "^2.8.5",
-    "dotenv": "^16.5.0",
-    "express": "^5.1.0",
-    "form-data": "^4.0.3",
-    "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.15.2",
-    "nodemon": "^3.1.10",
-    "razorpay": "^2.9.6"
-  },
-  "keywords": [],
-  "description": ""
+ "name":"server","version":"1.0.0","main":"server.js","type":"module",
+ "scripts":{"start":"node server.js","server":"nodemon server.js","test":"node --test"},
+ "dependencies":{"@aws-sdk/client-s3":"^3.800.0","axios":"^1.9.0","bcrypt":"^6.0.0","cors":"^2.8.5","dotenv":"^16.5.0","express":"^5.1.0","express-rate-limit":"^7.5.0","form-data":"^4.0.3","ioredis":"^5.6.1","jsonwebtoken":"^9.0.2","mongoose":"^8.15.2","nodemon":"^3.1.10","rate-limit-redis":"^4.2.1","razorpay":"^2.9.6"}
 }
