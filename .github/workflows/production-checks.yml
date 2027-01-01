@@ -39,3 +39,4 @@ jobs:
       - run: node --check controllers/paymentController.js
       - run: node --check controllers/userController.js
       - run: node --check controllers/imageController.js
+      - run: npm test
