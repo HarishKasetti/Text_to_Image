@@ -6,6 +6,7 @@ import connectDB from './config/mongodb.js';
 import userRoutes from './routes/userRoutes.js';
 import imageRoutes from './routes/imageRoutes.js';
 import paymentRoutes from './routes/paymentRoutes.js';
+import { startGenerationReconciliation } from './services/generationReconciliation.js';
 const PORT=process.env.PORT||4000,app=express();
 const allowed=(process.env.CLIENT_URL||'').split(',').map(x=>x.trim()).filter(Boolean);
 app.use(cors({origin(origin,cb){const local=process.env.NODE_ENV!=='production'&&/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin||'');cb(null,!origin||allowed.includes(origin)||local);}}));
@@ -16,5 +17,5 @@ app.get('/',(req,res)=>res.json({success:true,message:'Picturize API is running'
 app.use('/api/user',userRoutes);
 app.use('/api/image',imageRoutes);
 app.use((err,req,res,next)=>{console.error('Unhandled API error:',err);res.status(500).json({success:false,message:'Internal Server Error'});});
-const start=async()=>{try{if(!process.env.JWT_SECRET||process.env.JWT_SECRET.length<32)throw new Error('JWT_SECRET must be at least 32 characters');await connectDB();app.listen(PORT,'0.0.0.0',()=>console.log(`Picturize API listening on ${PORT}`));}catch(e){console.error('Startup failed:',e);process.exit(1);}};
+const start=async()=>{try{if(!process.env.JWT_SECRET||process.env.JWT_SECRET.length<32)throw new Error('JWT_SECRET must be at least 32 characters');await connectDB();startGenerationReconciliation();app.listen(PORT,'0.0.0.0',()=>console.log(`Picturize API listening on ${PORT}`));}catch(e){console.error('Startup failed:',e);process.exit(1);}};
 start();
